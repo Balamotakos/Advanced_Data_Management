@@ -1,0 +1,37 @@
+Scenario charecteristicks: 1.2M residents, 4.8K substations, 22K transformers, 180K smart meters, 3.4M sensors (for V,A, PF and T)
+
+RPA 3 separate legacy sysptems (billling datbase, SCADA historian time series sensor data, papaer based fault register)
+
+GOAL : disign and build GridSense: supports real-time monitoring and provides analytical capabilities
+
+Requirements:
+    1)time-series -> 40K events/sec normal, 120K events/sec storm
+
+    2) Represent the topology to trave fault ? propably neo4j ??
+
+    3) Store equipment progiles (they differ, diffrent field formats , propably cassandra ?)
+
+    4)account and billing assuring ACID (penalties for late or incorrect billing ?? propably postgre or mongo ?)
+
+    5)caching layer (propably redis )
+
+    6)REST API
+
+    7)fault event log ????
+
+
+More Requirements:
+    1) dashboards reads < 100 ms at P95 ??
+    2) sensor writes acknowledges < 50 ms
+    3) graph traversal for faulr propagation analysis ?? < 200ms for paths up to depth 6 ???
+
+    4) sensor ingestion and fault alerting operational at single node failure ??
+    5) billing brief degraded access but no data loss
+
+    6) consistent billing
+    7) sesnsor lag of 30 seconds
+    8) fault event at strict order
+    9) time-series 200GB daily up to 90 days
+    10) evry api endpoint must emit request count, error rate and altency percentiles (Prometheus and graphana ?)
+
+proposed architecture ?? do i change ?? i should work on that first
