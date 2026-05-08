@@ -1,4 +1,9 @@
-Scenario charecteristicks: 1.2M residents, 4.8K substations, 22K transformers, 180K smart meters, 3.4M sensors (for V,A, PF and T)
+Scenario charecteristicks:
+    1.2M residents,
+    4.8K substations,
+    22K transformers,
+    180K smart meters,
+    3.4M sensors (for V,A, PF and T)
 
 RPA 3 separate legacy sysptems (billling datbase, SCADA historian time series sensor data, papaer based fault register)
 
@@ -35,3 +40,67 @@ More Requirements:
     10) evry api endpoint must emit request count, error rate and altency percentiles (Prometheus and graphana ?)
 
 proposed architecture ?? do i change ?? i should work on that first
+
+
+-so MongoDB is a document DB, Oracle is a RDBMS, then the proposed architecture is good enough.
+
+A1
+    a) i can hear both that the transision to 5 diffrent technologies will be painfull for the company, not so much tho that postgre will sufice for all the writes... I mean it wont be easy to transision but isnt it nessecery ??? Postgre also uses B-tree ...
+
+
+    b)what is VACUUM and WAL ?
+    WAL: write ahead log, VACUUM: key definitions MVCC (Multi-Version Concurrency Control), Database Bloat dead tuples. So vacuum cleans after dead copies after a lot of incersions and deletions. Propably the problem will be that because the time siries create A LOT of data and as a result garbages it will run for a lot of time so sensor lag of 30 seconds is not possible.
+
+    c)Maybe instead of Millions of sensors we had fewer? like thousands ?? also 40Kevents per SECOND ??? is it really nessecery?? However, about the redis or neo4j part i dont really think postgre can help no ??
+    I should come to this later
+
+A2
+CAP theorem in a distributed system we cant garantee consistency, availability and partition tolerence all at once. we choose 2 out of 3.
+write and read concern in casandra is how many nodes will have to complete the request for it to be succesefull. Quorum is a term (used also legally !! ) meaning the majority (half + 1)
+
+THe best article :https://ekbanaml.github.io/cassandra/cassandra-replication-consistency/
+check also its sources ...
+
+The paper properly explains the CAP theorem
+    a) SO one and one means one node will have to reply and its job done. That has AP and not C cause e.g. write will be done to a node but a node with the incorrect data will reply faster and send the wrong data back.
+    On the other hand the Quorum will be CP where the faults are almost imposible but the throuput is reduced. intersing case is what happens if the node missing to complete the Quorum is down ??
+
+    b)based on the article R + W > N so minimun is 2 and 2 how about 3 and 1 ??
+
+    c)
+
+    d)
+
+A3
+
+    a)
+
+    b)
+
+    c)
+
+    d)
+
+A4
+
+    a)
+
+    b)
+
+    c)
+
+    d)
+
+A5
+
+    1.
+
+    2.
+
+    3.
+
+    4.
+
+    5.
+
+
