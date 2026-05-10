@@ -1,0 +1,87 @@
+version: "3.9"
+services:
+  timeseries-db:
+    image: cassandra:4.1
+    container_name: gridsense_cassandra
+    restart: unless-stopped
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: "GridSenseCluster"
+      CASSANDRA_DC: "dc1"
+      HEAP_NEWSIZE: "128M"
+      MAX_HEAP_SIZE: "512M"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+      - ./cql/init.cql:/docker-entrypoint-initdb.d/init.cql
+    healthcheck:
+      test: ["CMD-SHELL", "nodetool status | grep -q '^UN'"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+  graph-db:
+    image: neo4j:5-community
+    container_name: gridsense_neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474" # Browser UI
+      - "7687:7687" # Bolt protocol
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD}"
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_dbms_memory_heap_max__size: "512M"
+    volumes:
+      - neo4j_data:/data
+      - ./neo4j/import:/import
+    healthcheck:
+      test: ["CMD", "wget", "-O", "/dev/null", "http://localhost:7474"]
+      interval: 20s
+      timeout: 5s
+      retries: 8
+
+  catalog-db:
+    image: mongo:7.0
+    container_name: gridsense_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo/init.js:/docker-entrypoint-initdb.d/init.js
+    healthcheck:
+      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+  billing-db:
+    image: postgres:15
+    container_name: gridsense_postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: "admin"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: "billing_db"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "admin"]
+      interval: 30s # is this too much ?
+      timeout: 10s
+      retries: 10
+# ── remaining services: add billing-db, cache, api ──
+
+volumes:
+  cassandra_data:
+  neo4j_data:
+  mongo_data:
+  pg_data:
+  # add: mongo_data, pg_data, redis_data
+
+networks:
+  default:
+    name: gridsense_net
