@@ -48,7 +48,6 @@ services:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
-      - ./mongo/init.js:/docker-entrypoint-initdb.d/init.js
     healthcheck:
       test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
       interval: 30s
@@ -67,13 +66,14 @@ services:
       POSTGRES_DB: "billing_db"
     volumes:
       - pg_data:/var/lib/postgresql/data
+      # Should i have an init file or should it be done by the api ? 
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "admin"]
       interval: 30s # is this too much ?
       timeout: 10s
       retries: 10
-# ── remaining services: add billing-db, cache, api ──
+# ── remaining services: add cache, api ──
 
 volumes:
   cassandra_data:
