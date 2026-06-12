@@ -36,3 +36,14 @@ CREATE TABLE IF NOT EXISTS relay_events (
 
 -- TODO: add a second sensor_readings table or materialized view
 -- optimised for the cross-network dashboard query (pattern 2)
+CREATE TABLE IF NOT EXISTS sensor_readings_by_minute (
+    sensor_id TEXT,
+    minute TIMESTAMP, -- truncated to minute
+    reading_time TIMESTAMP,
+    metric_type TEXT, -- 'voltage', 'current', 'power_factor', 'temp'
+    value FLOAT,
+    unit TEXT,
+    quality_flag TINYINT, -- 0=good, 1=suspect, 2=bad
+    PRIMARY KEY ((minute), sensor_id, reading_time)
+) WITH CLUSTERING ORDER BY (reading_time DESC, sensor_id ASC)
+  AND default_time_to_live = 7776000; -- 90 days

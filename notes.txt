@@ -104,3 +104,17 @@ A5
     5.
 
 
+
+
+
+On B part:
+    for git i used github and a token to connect.
+    i run git add .
+    then git commit -m "message"
+    and then git push
+
+    for docker i run:docker compose -f docker-compose.yml config --quiet && printf "OK\n" || printf "ERROR\n"
+    to check if docker-compose.yml is correct.
+    then: docker compose up
+
+
