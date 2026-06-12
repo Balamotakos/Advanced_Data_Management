@@ -30,7 +30,7 @@ services:
     environment:
       NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD}"
       NEO4J_PLUGINS: '["apoc"]'
-      NEO4J_dbms_memory_heap_max__size: "512M"
+      NEO4J_dbms_memory_heap_max_size: "512M"
     volumes:
       - neo4j_data:/data
       - ./neo4j/import:/import
@@ -49,7 +49,7 @@ services:
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 30s
       timeout: 10s
       retries: 10
@@ -73,14 +73,57 @@ services:
       interval: 30s # is this too much ?
       timeout: 10s
       retries: 10
-# ── remaining services: add cache, api ──
+
+  cache:
+    image: redis:7-alpine
+    container_name: gridsense_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+  
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: gridsense_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      CASSANDRA_HOST: "gridsense_cassandra"
+      NEO4J_HOST: "gridsense_neo4j"
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+      MONGO_HOST: "gridsense_mongo"
+      POSTGRES_HOST: "gridsense_postgres"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: "gridsense_redis"
+    depends_on:
+      timeseries-db:
+        condition: service_healthy
+      graph-db:
+        condition: service_healthy
+      catalog-db:
+        condition: service_healthy
+      billing-db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+
 
 volumes:
   cassandra_data:
   neo4j_data:
   mongo_data:
   pg_data:
-  # add: mongo_data, pg_data, redis_data
+  redis_data:
 
 networks:
   default:
