@@ -30,7 +30,7 @@ services:
     environment:
       NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD}"
       NEO4J_PLUGINS: '["apoc"]'
-      NEO4J_dbms_memory_heap_max_size: "512M"
+      NEO4J_server_memory_heap_max__size: "512M"
     volumes:
       - neo4j_data:/data
       - ./neo4j/import:/import
@@ -69,7 +69,7 @@ services:
       # Should i have an init file or should it be done by the api ? 
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "admin"]
+      test: ["CMD", "pg_isready", "-U", "admin", "-d", "billing_db"]
       interval: 30s # is this too much ?
       timeout: 10s
       retries: 10
