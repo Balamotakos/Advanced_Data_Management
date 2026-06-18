@@ -46,10 +46,14 @@ services:
     restart: unless-stopped
     ports:
       - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "root"
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_DB: "catalog_db"
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "-u", "root", "-p", "${MONGO_PASSWORD}", "--eval", "db.adminCommand('ping')"]
       interval: 30s
       timeout: 10s
       retries: 10
@@ -77,13 +81,14 @@ services:
   cache:
     image: redis:7-alpine
     container_name: gridsense_redis
+    command: redis-server --requirepass ${REDIS_PASSWORD}
     restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 30s
       timeout: 5s
       retries: 10
@@ -98,12 +103,15 @@ services:
       - "8000:8000"
     environment:
       CASSANDRA_HOST: "gridsense_cassandra"
+      CASSANDRA_PASSWORD: ${CASSANDRA_PASSWORD}
       NEO4J_HOST: "gridsense_neo4j"
       NEO4J_PASSWORD: ${NEO4J_PASSWORD}
       MONGO_HOST: "gridsense_mongo"
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
       POSTGRES_HOST: "gridsense_postgres"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       REDIS_HOST: "gridsense_redis"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
     depends_on:
       timeseries-db:
         condition: service_healthy

@@ -8,10 +8,11 @@ redis_client = None
 async def set_redis_client():
     global redis_client
     host = os.getenv("REDIS_HOST", "localhost") #retrieve the host, fallback to localhost
+    password = os.getenv("REDIS_PASSWORD")
     #creates a redis client and in the background it also creates the pool 
     #so i dont explicity need to create a pool, the client will handle it for me.
     #thats because im using asyncio 
-    redis_client = redis.Redis(host=host, port=6379, decode_responses=True) 
+    redis_client = redis.Redis(host=host, port=6379, password=password, decode_responses=True) 
     await redis_client.ping()  # Test the connection (in order to connect)
     print("Connected to Redis")
 

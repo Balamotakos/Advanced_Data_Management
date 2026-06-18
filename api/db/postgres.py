@@ -29,7 +29,7 @@ async def set_pg():
     
 
 
-    
+# I need async here because the pool is async
 async def get_pg():
     global pg_pool
     #again should i put it or not ?
