@@ -10,7 +10,7 @@ mongo_db = None
 async def set_mongo_client():
     global mongo_client, mongo_db
     host = os.getenv("MONGO_HOST", "localhost")
-    user = os.getenv("MONGO_USER", "root")
+    user = os.getenv("MONGO_USER")
     password = os.getenv("MONGO_PASSWORD")
     db = os.getenv("MONGO_DB", "catalog_db")
 
@@ -20,7 +20,7 @@ async def set_mongo_client():
     try:
         mongo_client = AsyncIOMotorClient(uri)
         mongo_db = mongo_client[db]
-        # Test the connection
+        # Force the connection
         await mongo_client.admin.command('ping')
     except Exception as e:
         print(f"Error connecting to MongoDB: {e}")
@@ -32,7 +32,7 @@ async def set_mongo_client():
 async def close_mongo_client():
     global mongo_client
     if mongo_client:
-        await mongo_client.close()
+        mongo_client.close()
         print("MongoDB connection closed")
 
 def get_mongo_db():

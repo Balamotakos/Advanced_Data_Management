@@ -1,4 +1,4 @@
-# api/models/billing.py
+# api/models/postgres.py
 from pydantic import BaseModel
 from typing import Dict, Any, Optional
 from datetime import datetime

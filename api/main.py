@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from db.redis import set_redis_client, close_redis_client
 from db.postgres import set_pg, close_pg
 from db.mongo import set_mongo_client, close_mongo_client
-from routers import alerts, sensors, billing
+from routers import alerts, sensors, billing, equipment
 
 
 @asynccontextmanager
@@ -28,6 +28,8 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(alerts.router)
 app.include_router(sensors.router)
 app.include_router(billing.router)  
+app.include_router(equipment.router)
+
 
 @app.get("/")
 async def root():

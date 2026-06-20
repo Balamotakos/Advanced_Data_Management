@@ -11,6 +11,10 @@ services:
       CASSANDRA_DC: "dc1"
       HEAP_NEWSIZE: "128M"
       MAX_HEAP_SIZE: "512M"
+      CASSANDRA_AUTHENTICATOR: "PasswordAuthenticator"
+      CASSANDRA_USER: "${CASSANDRA_USER}"
+      CASSANDRA_PASSWORD: "${CASSANDRA_PASSWORD}"
+      CASSANDRA_PASSWORD_SEEDER: "yes"
     volumes:
       - cassandra_data:/var/lib/cassandra
       - ./cql/init.cql:/docker-entrypoint-initdb.d/init.cql
@@ -47,7 +51,7 @@ services:
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: "root"
+      MONGO_INITDB_ROOT_USERNAME: "${MONGO_USER}"
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
       MONGO_DB: "catalog_db"
     volumes:
@@ -103,12 +107,15 @@ services:
       - "8000:8000"
     environment:
       CASSANDRA_HOST: "gridsense_cassandra"
+      CASSANDRA_USER: ${CASSANDRA_USER}
       CASSANDRA_PASSWORD: ${CASSANDRA_PASSWORD}
       NEO4J_HOST: "gridsense_neo4j"
       NEO4J_PASSWORD: ${NEO4J_PASSWORD}
       MONGO_HOST: "gridsense_mongo"
+      MONGO_USER: ${MONGO_USER}
       MONGO_PASSWORD: ${MONGO_PASSWORD}
       POSTGRES_HOST: "gridsense_postgres"
+      POSTGRES_USER: "${POSTGRES_USER}"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       REDIS_HOST: "gridsense_redis"
       REDIS_PASSWORD: ${REDIS_PASSWORD}

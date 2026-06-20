@@ -10,8 +10,8 @@ async def set_pg():
     global pg_pool
 
     host = os.getenv("POSTGRES_HOST", "localhost")
-    user = os.getenv("POSTGRES_USER", "admin")
-    password = os.getenv("POSTGRES_PASSWORD", "admin") 
+    user = os.getenv("POSTGRES_USER")
+    password = os.getenv("POSTGRES_PASSWORD") 
     db = os.getenv("POSTGRES_DB", "billing_db")
     try:
         pg_pool = await asyncpg.create_pool(

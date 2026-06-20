@@ -1,4 +1,4 @@
-# api/models/alerts.py
+# api/models/redis.py
 
 from pydantic import BaseModel
 from datetime import datetime
