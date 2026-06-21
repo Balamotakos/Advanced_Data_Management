@@ -1,6 +1,6 @@
 # api/models/redis.py
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Optional
 from datetime import datetime
 
 class FaultAlert(BaseModel):
@@ -8,4 +8,4 @@ class FaultAlert(BaseModel):
     node_id: str
     severity: str 
     message: str
-    timestamp: datetime = None
+    timestamp: Optional[datetime] = None

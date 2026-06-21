@@ -4,23 +4,26 @@ from contextlib import asynccontextmanager
 from db.redis import set_redis_client, close_redis_client
 from db.postgres import set_pg, close_pg
 from db.mongo import set_mongo_client, close_mongo_client
+from db.cassandra import set_cassandra_cluster, close_cassandra_cluster
 from routers import alerts, sensors, billing, equipment
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # start redis, postgres, mongo
+    # start redis, postgres, mongo, cassandra
     await set_redis_client()
     await set_pg()
     await set_mongo_client()
+    await set_cassandra_cluster()
 
     # this will stay here until the very end
     yield
 
-    # close redis, postgres, mongo
+    # close redis, postgres, mongo, cassandra
     await close_redis_client()
     await close_pg()
     await close_mongo_client()
+    await close_cassandra_cluster()
 
 app = FastAPI(lifespan=lifespan)
 
