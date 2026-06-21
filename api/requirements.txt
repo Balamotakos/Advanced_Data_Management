@@ -6,3 +6,4 @@ redis>=5.0.0
 asyncpg>=0.28.0
 motor>=3.3.1
 cassandra-driver>=3.28.0
+neo4j>=5.10.0

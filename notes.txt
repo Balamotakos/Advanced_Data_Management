@@ -118,3 +118,14 @@ On B part:
     then: docker compose up
 
 
+
+    QUESTIONS: 
+        1) at neo4j dont i need to parse metadata as well ? when will they be updated ? if not why do i have them on seed.cypher
+        2) i have mongo for the metadata so why do i put them on neo4j as well ? should i change it ? 
+    
+
+    Mental notes:
+        1) if i keep the metadata in neo4j i will use discriminator or something like that on models to 
+        be able to add spcecific fields according to the type of node. 
+
+
