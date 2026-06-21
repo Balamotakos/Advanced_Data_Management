@@ -9,7 +9,9 @@ driver = None
 async def set_driver():
     global driver
     host = os.getenv("NEO4J_HOST", "localhost")
-    user = os.getenv("NEO4J_USER")
+    # i make an exception here for neo4j 
+    # it appears it needs to be neo4j fro username
+    user = os.getenv("NEO4J_USER", "neo4j")
     password = os.getenv("NEO4J_PASSWORD")
 
     uri = f"bolt://{host}:7687"

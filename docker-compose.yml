@@ -12,17 +12,26 @@ services:
       HEAP_NEWSIZE: "128M"
       MAX_HEAP_SIZE: "512M"
       CASSANDRA_AUTHENTICATOR: "PasswordAuthenticator"
-      CASSANDRA_USER: "${CASSANDRA_USER}"
-      CASSANDRA_PASSWORD: "${CASSANDRA_PASSWORD}"
-      CASSANDRA_PASSWORD_SEEDER: "yes"
     volumes:
       - cassandra_data:/var/lib/cassandra
-      - ./cql/init.cql:/docker-entrypoint-initdb.d/init.cql
     healthcheck:
-      test: ["CMD-SHELL", "nodetool status | grep -q '^UN'"]
+      test: ["CMD-SHELL", "cqlsh -u cassandra -p ${CASSANDRA_PASSWORD} -e 'DESCRIBE KEYSPACES'"]
       interval: 30s
-      timeout: 10s
+      timeout: 15s
       retries: 10
+
+  init-cassandra:
+    image: cassandra:4.1
+    container_name: gridsense_cassandra_init
+    depends_on:
+      - timeseries-db
+    restart: "no"
+    environment:
+      CASSANDRA_PASSWORD: ${CASSANDRA_PASSWORD}
+    entrypoint: [ "/init.sh" ]
+    volumes:
+      - ./scripts/cassandra-init-data.sh:/init.sh
+      - ./cql/init.cql:/init.cql
 
   graph-db:
     image: neo4j:5-community
@@ -32,7 +41,7 @@ services:
       - "7474:7474" # Browser UI
       - "7687:7687" # Bolt protocol
     environment:
-      NEO4J_AUTH: "$(NEO4J_USER)/${NEO4J_PASSWORD}"
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD}"
       NEO4J_PLUGINS: '["apoc"]'
       NEO4J_server_memory_heap_max__size: "512M"
     volumes:
@@ -107,7 +116,7 @@ services:
       - "8000:8000"
     environment:
       CASSANDRA_HOST: "gridsense_cassandra"
-      CASSANDRA_USER: ${CASSANDRA_USER}
+      CASSANDRA_USER: "cassandra"
       CASSANDRA_PASSWORD: ${CASSANDRA_PASSWORD}
       NEO4J_HOST: "gridsense_neo4j"
       NEO4J_USER: "${NEO4J_USER}"
@@ -121,8 +130,8 @@ services:
       REDIS_HOST: "gridsense_redis"
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     depends_on:
-      timeseries-db:
-        condition: service_healthy
+      init-cassandra:
+        condition: service_completed_successfully
       graph-db:
         condition: service_healthy
       catalog-db:

@@ -1,7 +1,8 @@
 # api/models/redis.py
 
-from pydantic import BaseModel, Optional
+from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
 
 class FaultAlert(BaseModel):
     alert_id: str

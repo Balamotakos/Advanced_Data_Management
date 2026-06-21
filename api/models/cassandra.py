@@ -1,6 +1,7 @@
 # api/models/cassandra.py
-from pydantic import BaseModel, Optional
+from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
 
 class SensorReadings(BaseModel):
     sensor_id: str

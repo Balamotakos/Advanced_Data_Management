@@ -24,9 +24,9 @@ async def get_fault_impact(node_id: str, max_depth: int = 6):
     if max_depth > 10:
         raise HTTPException(status_code=400,
             detail="max_depth cannot exceed 10 to protect query performance")
-    cypher = """
-        MATCH (origin {node_id: $node_id})
-        MATCH (origin)-[:FEEDS|SUPPLIES|CONNECTS_TO*1..$depth]->(downstream)
+    cypher = f"""
+        MATCH (origin {{node_id: $node_id}})
+        MATCH (origin)-[:FEEDS|SUPPLIES|CONNECTS_TO*1..{max_depth}]->(downstream)
         RETURN labels(downstream)[0] AS node_type,
         downstream.node_id AS node_id,
         downstream.name
@@ -70,7 +70,7 @@ async def add_grid_node(node: GridNode, driver=Depends(get_driver)):
 
 @router.post("/relationships")
 async def add_grid_connection(connection: GridConnection, driver=Depends(get_driver)):
-    if _node_exists(driver, connection.from_node_id) is False or _node_exists(driver, connection.to_node_id) is False:
+    if not await _node_exists(driver, connection.from_node_id) or not await _node_exists(driver, connection.to_node_id):
         raise HTTPException(status_code=404, detail="One or both nodes not found in topology graph")
     
     cypher = """
@@ -89,7 +89,7 @@ async def add_grid_connection(connection: GridConnection, driver=Depends(get_dri
     return {"status": "success", "relationship": record["rel"]}
 
 
-@router.get("/restre-paths/{node_id}")
+@router.get("/restore-paths/{node_id}")
 async def get_alt_paths (node_id: str, driver=Depends(get_driver)):
     """
     Return alternative paths to the given node_id in case of a fault.
@@ -98,7 +98,7 @@ async def get_alt_paths (node_id: str, driver=Depends(get_driver)):
     cypher = """
         MATCH (gsp:GridSupplyPoint)
         MATCH (target {node_id: $node_id})
-        MATCH path = allShortestPaths((gsp)-[:FEEDS|SUPPLIES|CONNECTS_TO*]-(target))
+        MATCH path = allShortestPaths((gsp)-[:FEEDS|SUPPLIES|CONNECTS_TO*1..10]-(target))
         RETURN 
             gsp.gsp_id AS source_supply,
             [n in nodes(path) | n.node_id] AS flow_path,
