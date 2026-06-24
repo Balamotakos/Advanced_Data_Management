@@ -45,5 +45,5 @@ CREATE TABLE IF NOT EXISTS sensor_readings_by_minute (
     unit TEXT,
     quality_flag TINYINT, -- 0=good, 1=suspect, 2=bad
     PRIMARY KEY ((minute), sensor_id, reading_time)
-) WITH CLUSTERING ORDER BY (reading_time DESC, sensor_id ASC)
+) WITH CLUSTERING ORDER BY (sensor_id ASC, reading_time DESC)
   AND default_time_to_live = 7776000; -- 90 days

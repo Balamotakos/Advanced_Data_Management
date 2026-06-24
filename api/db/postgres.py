@@ -19,6 +19,7 @@ async def set_pg():
             user=user,
             password=password,
             database=db,
+            port=5432,
             min_size=1,
             max_size=10,
         )

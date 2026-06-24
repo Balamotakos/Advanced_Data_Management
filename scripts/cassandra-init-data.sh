@@ -8,9 +8,9 @@ done
 
 # The port is open, but the Password system takes a few extra seconds to boot.
 echo "Port is open. Giving Cassandra 15 seconds to load the Authenticator..."
-sleep `5;
+sleep 15;
 
 echo "Executing init.cql script..."
 cqlsh timeseries-db -u cassandra -p "$CASSANDRA_PASSWORD" -f /init.cql
 
-echo "Database Seeded Successfully!"
+echo "Tables and keyspace created Successfully!"

@@ -45,25 +45,35 @@ proposed architecture ?? do i change ?? i should work on that first
 -so MongoDB is a document DB, Oracle is a RDBMS, then the proposed architecture is good enough.
 
 A1
-    a) i can hear both that the transision to 5 diffrent technologies will be painfull for the company, not so much tho that postgre will sufice for all the writes... I mean it wont be easy to transision but isnt it nessecery ??? Postgre also uses B-tree ...
+    a) i can hear both that the transision to 5 diffrent technologies will be painfull for the company, 
+    not so much tho that postgre will sufice for all the writes... I mean it wont be easy to transision 
+    but isnt it nessecery ??? Postgre also uses B-tree ...
 
 
     b)what is VACUUM and WAL ?
-    WAL: write ahead log, VACUUM: key definitions MVCC (Multi-Version Concurrency Control), Database Bloat dead tuples. So vacuum cleans after dead copies after a lot of incersions and deletions. Propably the problem will be that because the time siries create A LOT of data and as a result garbages it will run for a lot of time so sensor lag of 30 seconds is not possible.
+    WAL: write ahead log, VACUUM: key definitions MVCC (Multi-Version Concurrency Control), 
+    Database Bloat dead tuples. So vacuum cleans after dead copies after a lot of incersions and deletions. 
+    Propably the problem will be that because the time siries create A LOT of data and as a result garbages 
+    it will run for a lot of time so sensor lag of 30 seconds is not possible.
 
-    c)Maybe instead of Millions of sensors we had fewer? like thousands ?? also 40Kevents per SECOND ??? is it really nessecery?? However, about the redis or neo4j part i dont really think postgre can help no ??
+    c)Maybe instead of Millions of sensors we had fewer? like thousands ?? also 40Kevents per SECOND ??? 
+    is it really nessecery?? However, about the redis or neo4j part i dont really think postgre can help no ??
     I should come to this later
 
 A2
-CAP theorem in a distributed system we cant garantee consistency, availability and partition tolerence all at once. we choose 2 out of 3.
-write and read concern in casandra is how many nodes will have to complete the request for it to be succesefull. Quorum is a term (used also legally !! ) meaning the majority (half + 1)
+CAP theorem in a distributed system we cant garantee consistency, availability and partition tolerence all at once. 
+we choose 2 out of 3.
+write and read concern in casandra is how many nodes will have to complete the request for it to be succesefull. 
+Quorum is a term (used also legally !! ) meaning the majority (half + 1)
 
 THe best article :https://ekbanaml.github.io/cassandra/cassandra-replication-consistency/
 check also its sources ...
 
 The paper properly explains the CAP theorem
-    a) SO one and one means one node will have to reply and its job done. That has AP and not C cause e.g. write will be done to a node but a node with the incorrect data will reply faster and send the wrong data back.
-    On the other hand the Quorum will be CP where the faults are almost imposible but the throuput is reduced. intersing case is what happens if the node missing to complete the Quorum is down ??
+    a) SO one and one means one node will have to reply and its job done. That has AP and not C cause 
+    e.g. write will be done to a node but a node with the incorrect data will reply faster and send 
+    the wrong data back. On the other hand the Quorum will be CP where the faults are almost imposible 
+    but the throuput is reduced. intersing case is what happens if the node missing to complete the Quorum is down ??
 
     b)based on the article R + W > N so minimun is 2 and 2 how about 3 and 1 ??
 
@@ -73,35 +83,128 @@ The paper properly explains the CAP theorem
 
 A3
 
-    a)
+    a)CREATE TABLE sensor_readings (
+        sensor_id TEXT,
+        reading_time TIMESTAMP,
+        value FLOAT,
+        PRIMARY KEY ((sensor_id), reading_time)
+    ) WITH CLUSTERING ORDER BY (reading_time DESC);
 
-    b)
+    partiotion key : sensor_id
+    clustering key : reading_time
 
-    c)
+    physical implications: all values of the same sensor on one node. so cassandra in O(1) finds the node with the data
+    and then simply filters what it needs based on N and time window. Doesnt need to search other nodes etc super fast
 
-    d)
+    b) if i want all sensors i need to go to all nodes and filter the data. cassandra isnt optimised for that.
+    the query will take ages. the query whould be: 
+    SELECT * FROM sensor_readings WHERE reading_time >= 'now - 60s' ALLOW FILTERING;
+    i use allow filtering so the query will actually run and do a full data scan. cause again the data is scatered
+    across all nodes
+
+    c) The solution is a technick called time bucket, where you group the sensors based when the submited data and not 
+    based on their id. so its instant to retrieve all teh nodes that send data in the last minute with a time bucket 
+    with minute presision. THe table whould look like this:
+    CREATE TABLE IF NOT EXISTS sensor_readings_by_minute (
+        sensor_id TEXT,
+        minute TIMESTAMP, -- truncated to minute
+        reading_time TIMESTAMP,
+        metric_type TEXT, -- 'voltage', 'current', 'power_factor', 'temp'
+        value FLOAT,
+        unit TEXT,
+        quality_flag TINYINT, -- 0=good, 1=suspect, 2=bad
+        PRIMARY KEY ((minute, sensor_id), reading_time)
+    ) WITH CLUSTERING ORDER BY (reading_time DESC, sensor_id ASC)
+    having 2 tables means that the data will be written twice. this makes the bandwidth to double
+    40K events/sec become 80writes/sec not to mention double the storage ... it becomes a tradeoff of 
+    speed and storage capacity
+
+    d)i can have complex partition keys meaning i can group them by sesnsor id and then by time bucket (days, or week)
+    the table whould look like this: 
+    CREATE TABLE sensor_readings (
+        sensor_id TEXT,
+        day_bucket TEXT,         -- e.g. '2026-06-22'
+        reading_time TIMESTAMP,
+        metric_type TEXT,
+        value FLOAT,
+        unit TEXT,
+        quality_flag TINYINT,
+        PRIMARY KEY ((sensor_id, day_bucket), reading_time)
+    ) WITH CLUSTERING ORDER BY (reading_time DESC);
 
 A4
 
-    a)
+    a)SELECT DISTINCT c2.child_id, c2.child_type
+      FROM connections c1
+      JOIN connections c2 ON c1.child_id = c2.parent_id
+      WHERE c1.parent_id = 'SS_001';
 
-    b)
+      MATCH (origin:Substation {substation_id: 'SS_001'})
+        -[:FEEDS|SUPPLIES|CONNECTS_TO*1..2]->(downstream)
+      RETURN downstream;
 
-    c)
+        explonential complexity for SQL but constnat time for graphdb O(depth) = O(1)
 
-    d)
+    b) GridSupplyPoint: gsp_id, name, voltage_kV, region
+    Substation: substation_id, name, voltage_kV, lat, lon, commissioned_year
+    Transformer: asset_id, rating_kVA, manufacturer, model, installed, last_inspection
+    SmartMeter: meter_id, premise_id, tariff_class, phase
+
+    FEEDS: GridSupplyPoint → Substationfeeder_id, voltage_kV, length_km
+    SUPPLIES: Substation → Transformercable_id, distance_m
+    CONNECTS_TO: Transformer → SmartMeter(mostly structural; maybe phase_tap)
+
+    e.g. length doesnt makes sense on only one node, length according to what ? 
+    plus a way of history, if the connections deactivates, still a way to compare, 
+    in the future maybe better to reactivate it. 
+
+
+
+
+    c)It means:  it prioritizes consistency and partition tolerance over availability
+    if the current leader fails or becomes unreachable, the cluster cannot accept writes 
+    until a new leader is elected. During that window, write requests will fail or block
+    including the write needed to register a new node or relationship in the topology 
+    graph as part of a fault event.
+    In practice if a fault event needs to write something to the graph at the exact moment 
+    the cluster is mid-election that write could be rejected or time out. Not so uncommon as 
+    can be triggered by restarting or maintance 
+
+    I whould avoid something like that by using redis for the fault events. 
+    in case i really needed then on neo4j, i whould add a retry routine so the 
+    fail on write isnt lost just stuck for a few seconds till the new leader is elected
+
+
+
+    d) Its tempting as it whouldnt require cross db communication and complex quyries handlying 
+    from the api. However, that holds for like 10 readings, under normal data volumes (gridsense 
+    has 3.4mil sensors) even if we are good and say 1 reading per min thats 24*60 mins and a 
+    total of 4.89 billion readings in a day. Thats impossible to be hnadled by a graph db. even then 
+    it has no topological value to have so many nodes. huge memory consumption as well. 
 
 A5
 
-    1.
+    1. Massive data, i whould use cassandra, with the table i showed in A3a. i dont care about update, 
+    i can write massive amount of data without looking back only when needed. 
+    does timeuuid help here or other dbs can use it to ? 
+    other dbs simply cant handle the amount of bandwidth needd. 
 
-    2.
+    2. i whould use neo4j cause with it ill need only a 3 hope cypher like this:
+    (:SmartMeter)-[:CONNECTS_TO]-(t:Transformer)-[:CONNECTS_TO]-(peer)
+    rathar than joins on joins as we explained on section A4a. With neo4j i whould
+    access imediatly the cosumers sharing a distribution transformer iwthin two network hops
 
-    3.
+    3. i whould use redis, redis is basicly a cache/key-value databse easy and fast to drop all 22,000 statuses 
+    and setting a 5s TTL. Using a relational db whould mean to constantly poking it to see for new data, 
+    as for redis i can open  pub/sub chanels 
 
-    4.
+    4. i whould use mongo because a document db whould shine in this example. alternativly i whould have 40+
+    collumns what whould be mainly empy (waste of space) not to mention the need to constantly adding new
+    collumns. its just easier to drop a bson in the db with no forced schema.
 
-    5.
+    5. its a forced postgres db because of the ACID transaction needed. if i didnt use a relational db 
+    the concecunsies on a fault write/read whould mean a cost in a lot of money. We are not 
+    talking about efficiency, but about money. 
 
 
 
@@ -113,7 +216,8 @@ On B part:
     then git commit -m "message"
     and then git push
 
-    for docker i run:docker compose -f docker-compose.yml config --quiet && printf "OK\n" || printf "ERROR\n"
+    for docker i run:
+    docker compose -f docker-compose.yml config --quiet && printf "OK\n" || printf "ERROR\n"
     to check if docker-compose.yml is correct.
     then: docker compose up
 
