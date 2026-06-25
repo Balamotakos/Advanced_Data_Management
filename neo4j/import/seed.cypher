@@ -12,87 +12,59 @@ CREATE CONSTRAINT transformer_id IF NOT EXISTS
 // Grid Supply Point (top of hierarchy)
 CREATE (:GridSupplyPoint {
     gsp_id: "GSP_NORTH", name: "Northern Grid Supply Point",
-    voltage_kV: 132, region: "North Metro"
 });
 
 // Substations
 CREATE (:Substation {
     substation_id: "SS_001", name: "Volos Primary",
-    voltage_kV: 11, lat: 39.358, lon: 22.938,
-    commissioned_year: 1998
 });
 
 CREATE (:Substation {
     substation_id: "SS_002", name: "Velestino Primary",
-    voltage_kV: 10, lat: 37.358, lon: 20.938,
-    commissioned_year: 2002
 });
 
 // Distribution Transformers
 CREATE (:Transformer {
-    asset_id: "TX_001_A", rating_kVA: 400,
-    manufacturer: "ABB", model: "ONAN-400",
-    installed: date("2012-06-15"),
-    last_inspection: date("2024-09-01")
+    asset_id: "TX_001_A"
 });
 
 CREATE (:Transformer {
-    asset_id: "TX_001_B", rating_kVA: 400,
-    manufacturer: "ABB", model: "ONAN-400",
-    installed: date("2012-06-15"),
-    last_inspection: date("2024-09-01")
+    asset_id: "TX_001_B"
 });
 
 CREATE (:Transformer {
-    asset_id: "TX_002_A", rating_kVA: 400,
-    manufacturer: "ABB", model: "ONAN-400",
-    installed: date("2012-06-15"),
-    last_inspection: date("2024-09-01")
+    asset_id: "TX_002_A"
 });
 
 
 // Smart Meters (a few representative ones)
-CREATE (:SmartMeter { meter_id: "SM_00001", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00001"});
 
-CREATE (:SmartMeter { meter_id: "SM_00002", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00002" });
 
-CREATE (:SmartMeter { meter_id: "SM_00003", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00003" });
 
-CREATE (:SmartMeter { meter_id: "SM_00004", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00004" });
 
-CREATE (:SmartMeter { meter_id: "SM_00005", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00005" });
 
-CREATE (:SmartMeter { meter_id: "SM_00006", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00006" });
 
-CREATE (:SmartMeter { meter_id: "SM_00007", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00007" });
 
-CREATE (:SmartMeter { meter_id: "SM_00008", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00008" });
 
-CREATE (:SmartMeter { meter_id: "SM_00009", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00009" });
 
-CREATE (:SmartMeter { meter_id: "SM_00010", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00010" });
 
-CREATE (:SmartMeter { meter_id: "SM_00011", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00011" });
 
-CREATE (:SmartMeter { meter_id: "SM_00012", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00012" });
 
-CREATE (:SmartMeter { meter_id: "SM_00013", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00013" });
 
-CREATE (:SmartMeter { meter_id: "SM_00014", premise_id: "PREM_10001",
-    tariff_class: "residential", phase: "single" });
+CREATE (:SmartMeter { meter_id: "SM_00014" });
 
 
 // ── Relationships ────────────────────────────────────────────────

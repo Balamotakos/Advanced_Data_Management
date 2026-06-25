@@ -12,6 +12,9 @@ from cassandra.concurrent import execute_concurrent_with_args
 import psycopg2
 import psycopg2.extras
 
+
+from pymongo import MongoClient, UpdateOne
+
 # Reliably load .env from the root directory
 env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env')
 load_dotenv(env_path)
@@ -35,7 +38,7 @@ def get_cassandra_session():
             return session, cluster
         except Exception as e:
             if i < max_retries - 1:
-                print(f"   Keyspace '{keyspace}' not ready yet. Retrying in 5 seconds... ({i+1}/{max_retries})")
+                print(f"Keyspace '{keyspace}' not ready yet. Retrying in 5 seconds... ({i+1}/{max_retries})")
                 time.sleep(5)
             else:
                 raise e
@@ -113,7 +116,7 @@ def get_postgres_connection():
     max_retries = 30
     for i in range(max_retries):
         try:
-            conn = psycopg2.connect(host=host, user=user, password=password, dbname=db, port=5432)
+            conn = psycopg2.connect(host=host, user=user, password=password, dbname=db)
             print(f"Connected to PostgreSQL database '{db}'")
             return conn
         except psycopg2.OperationalError as e:
@@ -125,7 +128,7 @@ def get_postgres_connection():
 
 
 def seed_postgres():
-    print("\n⏳ Starting PostgreSQL Seeding Process (Accounts and Invoices)...")
+    print("\nStarting PostgreSQL Seeding Process (Accounts and Invoices)...")
     conn = get_postgres_connection()
     cur = conn.cursor()
 
@@ -143,7 +146,7 @@ def seed_postgres():
     for i in range(1, 101):
         t_class = random.choice(["residential", "commercial", "industrial"])
         
-        # Make the JSON fields realistic based on the tariff class!
+        # Make the JSON fields for tariff class
         tariff = {
             "tariff_class": t_class,
             "base_charge": 15.0 if t_class == "residential" else 50.0,
@@ -158,10 +161,11 @@ def seed_postgres():
         ))
 
     print("   Executing bulk inserts to 'accounts'...", flush=True)
+    #using extras cause execute many serialises things and i want it to be fast
     psycopg2.extras.execute_batch(cur, accounts_query, accounts_data)
 
     # Seed Invoices
-    # insert ONLY if the premise doesn't already have an invoice for this period.
+    # insert ONLY if the premise doesn't already have an invoice for this period
     invoices_query = """
         INSERT INTO invoices (premise_id, billing_period, total_amount)
         SELECT %s, %s, %s
@@ -175,17 +179,132 @@ def seed_postgres():
         period = "2026-06"
         amount = round(random.uniform(50.0, 300.0), 2)
         
-        # We pass 5 variables: 3 for the INSERT, and 2 for the WHERE NOT EXISTS check
+        # 5 variables: 3 for the INSERT, and 2 for the WHERE NOT EXISTS check
         invoices_data.append((premise, period, amount, premise, period))
         
     print("   Executing bulk inserts to 'invoices'...", flush=True)
     psycopg2.extras.execute_batch(cur, invoices_query, invoices_data)
 
-    # Commit changes to database!
+    # Commit changes to database
     conn.commit()
     cur.close()
     conn.close()
     print(f"PostgreSQL: Successfully seeded {len(accounts_data)} accounts and {len(invoices_data)} invoices!")
+
+
+def get_mongo_connection():
+    host = os.getenv("MONGO_HOST", "localhost")
+    user = os.getenv("MONGO_USER")
+    password = os.getenv("MONGO_PASSWORD")
+    db = os.getenv("MONGO_DB", "catalog_db")
+    uri = f"mongodb://{user}:{password}@{host}:27017"
+
+    print(f"\nConnecting to Mongo at '{host}'...")
+    try:
+        client = MongoClient(uri)
+        mongo_db = client[db]
+        # Force the connection
+        client.admin.command('ping')
+    except Exception as e:
+        print(f"Error connecting to MongoDB: {e}")
+        raise e
+    print("Connected to MongoDB")
+    return client, mongo_db
+
+
+
+def seed_mongo():
+    print("\nStarting Mongo Seeding Process (30 equipment records)...")
+    client, db = get_mongo_connection()
+    collection = db["equipment"]
+    
+    operations = []
+    
+    for i in range(1, 21):
+        equip_type = "SmartMeter"
+        asset_id = f"SM_{i:05d}"
+        specs = {
+            "firmware_version": f"v{random.randint(1, 4)}.{random.randint(0, 9)}",
+            "mac_address": f"00:1A:2B:3C:4D:{i:02X}",
+            "connection_protocol": random.choice(["DLMS/COSEM", "Modbus", "Zigbee"]),
+            "tariff_class": random.choice(["residential", "commercial", "industrial"]),
+            "phase": random.choice(["single", "three"]),
+            "premise_id": f"PREM_{i:03d}"
+        }
+        doc = {
+            "asset_id": asset_id,
+            "equipment_type": equip_type,
+            "manufacturer": random.choice(["Siemens", "ABB", "GE", "Schneider Electric"]),
+            "installation_date": f"202{random.randint(0, 6)}-0{random.randint(1, 9):02d}-15",
+            "specifications": specs
+        }
+
+        operations.append(UpdateOne(
+            {"asset_id": asset_id}, 
+            {"$setOnInsert": doc}, 
+            upsert=True
+        ))
+
+
+    for i in range(1, 8):
+        equip_type = "Transformer"
+        asset_id = f"TX_{i:03d}"
+        specs = {
+            "power_rating_kva": random.choice([400, 500, 1000, 2000]),
+            "model": f"ONAN-{random.choice([400, 500, 1000])}",
+            "cooling_type": random.choice(["ONAN", "ONAF", "OFAF"]),
+            "oil_capacity_liters": random.randint(500, 2500),
+            "last_inspection": f"2024-0{random.randint(1, 9):02d}-01"
+        }
+        doc = {
+            "asset_id": asset_id,
+            "equipment_type": equip_type,
+            "manufacturer": random.choice(["Siemens", "ABB", "GE", "Schneider Electric"]),
+            "installation_date": f"202{random.randint(0, 6)}-0{random.randint(1, 9):02d}-15",
+            "specifications": specs
+        }
+
+        operations.append(UpdateOne(
+            {"asset_id": asset_id}, 
+            {"$setOnInsert": doc}, 
+            upsert=True
+        ))
+
+
+    for i in range(1, 4):
+        equip_type = "Substation"
+        asset_id = f"SUB_{i:03d}"
+        specs = {
+            "area_code": f"ZONE_{random.randint(1, 5)}",
+            "transmission_voltage_kv": random.choice([10, 11, 20]),
+            "lat": round(random.uniform(37.0, 40.0), 4),
+            "lon": round(random.uniform(20.0, 24.0), 4),
+            "commissioned_year": random.randint(1995, 2015),
+            "is_manned_facility": random.choice([True, False])
+        }
+        
+        doc = {
+            "asset_id": asset_id,
+            "equipment_type": equip_type,
+            "manufacturer": random.choice(["Siemens", "ABB", "GE", "Schneider Electric"]),
+            "installation_date": f"202{random.randint(0, 6)}-0{random.randint(1, 9):02d}-15",
+            "specifications": specs 
+        }
+        
+        #Skip if Exists 
+        operations.append(UpdateOne(
+            {"asset_id": asset_id}, 
+            {"$setOnInsert": doc}, 
+            upsert=True
+        ))
+        
+    print("   Executing bulk upserts to 'equipment'...", flush=True)
+    result = collection.bulk_write(operations)
+    
+    print(f"MongoDB: Successfully seeded {result.upserted_count} equipment catalog items")
+    client.close()
+
+
 
 
 
@@ -197,3 +316,22 @@ seed_cassandra()
     
 cass_end = round(time.time() - cass_start, 2)
 print(f"\nCassandra Seeding Complete in {cass_end} seconds!")
+
+
+
+print("\nStarting Postgres seeding\n")
+post_start = time.time()
+
+seed_postgres()
+    
+post_end = round(time.time() - post_start, 2)
+print(f"\nPostgres Seeding Complete in {post_end} seconds!")
+
+
+print("\nStarting Mongo seeding\n")
+mongo_start = time.time()
+
+seed_mongo()
+    
+mongo_end = round(time.time() - mongo_start, 2)
+print(f"\nMongo Seeding Complete in {mongo_end} seconds!")

@@ -168,6 +168,7 @@ services:
       MONGO_HOST: "gridsense_mongo"
       MONGO_USER: ${MONGO_USER}
       MONGO_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_DB: "catalog_db"
       POSTGRES_HOST: "gridsense_postgres"
       POSTGRES_USER: "${POSTGRES_USER}"
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
