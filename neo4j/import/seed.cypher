@@ -1,5 +1,10 @@
 // neo4j/import/seed.cypher
 // Constraint — run once at startup
+CREATE CONSTRAINT node_id_unique IF NOT EXISTS
+    FOR (n:GridNode) REQUIRE n.node_id IS UNIQUE;
+
+CREATE CONSTRAINT grid_supply_id IF NOT EXISTS
+    FOR (g:GridSupplyPoint) REQUIRE g.gsp_id IS UNIQUE;
 
 CREATE CONSTRAINT substation_id IF NOT EXISTS
     FOR (s:Substation) REQUIRE s.substation_id IS UNIQUE;
@@ -7,64 +12,67 @@ CREATE CONSTRAINT substation_id IF NOT EXISTS
 CREATE CONSTRAINT transformer_id IF NOT EXISTS
     FOR (t:Transformer) REQUIRE t.asset_id IS UNIQUE;
 
+CREATE CONSTRAINT meter_id IF NOT EXISTS
+    FOR (m:SmartMeter) REQUIRE m.meter_id IS UNIQUE;
+
 
 // ── Nodes ────────────────────────────────────────────────────────
 // Grid Supply Point (top of hierarchy)
-CREATE (:GridSupplyPoint {
-    gsp_id: "GSP_NORTH", name: "Northern Grid Supply Point",
+CREATE (:GridNode:GridSupplyPoint {
+    node_id: "NODE_000001", gsp_id: "GSP_NORTH", name: "Northern Grid Supply Point"
 });
 
 // Substations
-CREATE (:Substation {
-    substation_id: "SS_001", name: "Volos Primary",
+CREATE (:GridNode:Substation {
+    node_id: "NODE_000002", substation_id: "SS_001", name: "Volos Primary"
 });
 
-CREATE (:Substation {
-    substation_id: "SS_002", name: "Velestino Primary",
+CREATE (:GridNode:Substation {
+    node_id: "NODE_000003", substation_id: "SS_002", name: "Velestino Primary"
 });
 
 // Distribution Transformers
-CREATE (:Transformer {
-    asset_id: "TX_001_A"
+CREATE (:GridNode:Transformer {
+    node_id: "NODE_000004", asset_id: "TX_001_A", name: "Optimus Prime" 
 });
 
-CREATE (:Transformer {
-    asset_id: "TX_001_B"
+CREATE (:GridNode:Transformer {
+    node_id: "NODE_000005", asset_id: "TX_001_B", name: "Bumblebee" 
 });
 
-CREATE (:Transformer {
-    asset_id: "TX_002_A"
+CREATE (:GridNode:Transformer {
+    node_id: "NODE_000006", asset_id: "TX_002_A", name: "Arcee" 
 });
 
 
 // Smart Meters (a few representative ones)
-CREATE (:SmartMeter { meter_id: "SM_00001"});
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000007",  meter_id: "SM_00001", name: "Voltmeter 1"});
 
-CREATE (:SmartMeter { meter_id: "SM_00002" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000008",  meter_id: "SM_00002", name: "Voltmeter 2"});
 
-CREATE (:SmartMeter { meter_id: "SM_00003" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000009",  meter_id: "SM_00003", name: "Voltmeter 3"});
 
-CREATE (:SmartMeter { meter_id: "SM_00004" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000010",  meter_id: "SM_00004", name: "Voltmeter 4"});
 
-CREATE (:SmartMeter { meter_id: "SM_00005" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000011",  meter_id: "SM_00005", name: "Voltmeter 5"});
 
-CREATE (:SmartMeter { meter_id: "SM_00006" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000012",  meter_id: "SM_00006", name: "Voltmeter 6"});
 
-CREATE (:SmartMeter { meter_id: "SM_00007" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000013",  meter_id: "SM_00007", name: "Voltmeter 7"});
 
-CREATE (:SmartMeter { meter_id: "SM_00008" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000014",  meter_id: "SM_00008", name: "ammeter 1"});
 
-CREATE (:SmartMeter { meter_id: "SM_00009" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000015",  meter_id: "SM_00009", name: "ammeter 2"});
 
-CREATE (:SmartMeter { meter_id: "SM_00010" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000016",  meter_id: "SM_00010", name: "ammeter 3"});
 
-CREATE (:SmartMeter { meter_id: "SM_00011" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000017",  meter_id: "SM_00011", name: "thermometer 1"});
 
-CREATE (:SmartMeter { meter_id: "SM_00012" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000018",  meter_id: "SM_00012", name: "thermometer 2"});
 
-CREATE (:SmartMeter { meter_id: "SM_00013" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000019",  meter_id: "SM_00013", name: "thermometer 3"});
 
-CREATE (:SmartMeter { meter_id: "SM_00014" });
+CREATE (:GridNode:SmartMeter { node_id: "NODE_000020",  meter_id: "SM_00014", name: "thermometer 4"});
 
 
 // ── Relationships ────────────────────────────────────────────────

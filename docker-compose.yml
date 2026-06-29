@@ -53,6 +53,21 @@ services:
       timeout: 5s
       retries: 8
 
+  init-neo4j:
+    image: neo4j:5-community
+    container_name: gridsense_neo4j_init
+    restart: "no"
+    depends_on:
+      graph-db:
+        condition: service_healthy
+    environment:
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD}
+    # Using bash to execute the script avoids permissions (chmod) issues on Windows/Linux hosts
+    entrypoint: [ "bash", "/init.sh" ]
+    volumes:
+      - ./scripts/neo4j-init.sh:/init.sh
+      - ./neo4j/import:/import
+
   catalog-db:
     image: mongo:7.0
     container_name: gridsense_mongo
@@ -148,6 +163,8 @@ services:
     container_name: gridsense_seed
     restart: "no"                       # run once and exit — do not restart
     depends_on:
+      init-neo4j:
+        condition: service_completed_successfully
       graph-db:
         condition: service_healthy
       timeseries-db:
