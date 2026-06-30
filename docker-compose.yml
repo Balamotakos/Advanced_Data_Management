@@ -98,11 +98,10 @@ services:
       POSTGRES_DB: "billing_db"
     volumes:
       - pg_data:/var/lib/postgresql/data
-      # Should i have an init file or should it be done by the api ? 
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "admin", "-d", "billing_db"]
-      interval: 30s # is this too much ?
+      interval: 30s 
       timeout: 10s
       retries: 10
 
@@ -147,6 +146,8 @@ services:
     depends_on:
       init-cassandra:
         condition: service_completed_successfully
+      init-neo4j:
+        condition: service_completed_successfully
       graph-db:
         condition: service_healthy
       catalog-db:
@@ -164,6 +165,8 @@ services:
     restart: "no"                       # run once and exit — do not restart
     depends_on:
       init-neo4j:
+        condition: service_completed_successfully
+      init-cassandra:
         condition: service_completed_successfully
       graph-db:
         condition: service_healthy
@@ -192,20 +195,53 @@ services:
       REDIS_HOST: "gridsense_redis"
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     volumes:
-      - ./scripts:/app/scripts          # mounts your scripts/ folder into the container
+      - ./scripts:/app/scripts         
     working_dir: /app
     command: python scripts/seed.py
-
 
   k6:
     image: grafana/k6:latest
     container_name: gridsense_k6
-    profiles:
-      - testing
     volumes:
       - ./scripts:/scripts
+      - ./results:/results
     depends_on:
-      - api
+      seed:
+        condition: service_completed_successfully
+      api:
+        condition: service_started
+    entrypoint: [ "sh", "/scripts/run-tests.sh" ]
+
+  custom-scripts:
+    build:
+      context: ./api
+      dockerfile: Dockerfile       # same image as the api service
+    container_name: gridsense_tests
+    restart: "no"                       # run once and exit — do not restart
+    depends_on:
+      init-cassandra:
+        condition: service_completed_successfully
+      timeseries-db:
+        condition: service_healthy
+      catalog-db:
+        condition: service_healthy
+      billing-db:
+        condition: service_healthy
+    environment:
+      CASSANDRA_HOST: "gridsense_cassandra"
+      CASSANDRA_USER: "cassandra"
+      CASSANDRA_PASSWORD: ${CASSANDRA_PASSWORD}
+      MONGO_HOST: "gridsense_mongo"
+      MONGO_USER: ${MONGO_USER}
+      MONGO_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_DB: "catalog_db"
+      POSTGRES_HOST: "gridsense_postgres"
+      POSTGRES_USER: "${POSTGRES_USER}"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./scripts:/app/scripts         
+      - ./results:/results
+    entrypoint: [ "bash", "/app/scripts/run-tests2.sh" ]
 
 
 

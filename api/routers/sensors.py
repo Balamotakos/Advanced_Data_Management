@@ -89,17 +89,49 @@ async def get_sensor_readings(sensor_id: str,
 
 
 @router.get("/{sensor_id}/summary")
-async def get_sensor_summary(sensor_id: str, redis=Depends(get_redis_client)):
-    # Get the summary for the given sensor_id from Redis
-    summary_json = await redis.get(f"sensor_summary:{sensor_id}")
+async def get_sensor_summary(
+    sensor_id: str, 
+    redis=Depends(get_redis_client),
+    cass_session=Depends(get_cassandra_session)
+):
+    # Check Redis Cache
+    cache_key = f"sensor_summary:{sensor_id}"
+    summary_json = await redis.get(cache_key)
     
-    if summary_json is None:
+    if summary_json:
+        # CACHE HIT: Return instantly from Redis
+        summary = json.loads(summary_json)
+        return {"sensor_id": sensor_id, "source": "redis_cache", "summary": summary}
+        
+    # CACHE MISS: Query Cassandra
+    query = "SELECT value FROM sensor_readings WHERE sensor_id = %s LIMIT 60"
+    rows = cass_session.execute(query, [sensor_id])
+    values = [row.value for row in rows]
+    
+    if not values:
         raise HTTPException(
             status_code=404, 
-            detail=f"No summary found for sensor {sensor_id}"
+            detail=f"No readings found for sensor {sensor_id} in Cassandra"
         )
+        
+    # Calculate Summary Statistics
+    summary = {
+        "latest_value": values[0],
+        "avg_value": round(sum(values) / len(values), 2),
+        "max_value": max(values),
+        "min_value": min(values),
+        "reading_count": len(values)
+    }
     
-    # Convert the JSON string back into a Python dictionary
-    summary = json.loads(summary_json)
+    # Save to Redis with a 30-second TTL (ex=30)
+    await redis.set(cache_key, json.dumps(summary), ex=30)
     
-    return {"sensor_id": sensor_id, "summary": summary}
+    # Return the newly calculated data
+    return {"sensor_id": sensor_id, "source": "cassandra_db", "summary": summary}
+
+#new route for k6 test
+@router.delete("/{sensor_id}/delete_cache")
+async def clear_cache(sensor_id: str, redis=Depends(get_redis_client)):
+    # Delete the cache key for this specific sensor
+    await redis.delete(f"sensor_summary:{sensor_id}")
+    return {"status": "cache_cleared"}

@@ -331,74 +331,123 @@ def get_neo4j_connection():
 def seed_neo4j():
     """
     Generates 10 Substations, 40 Transformers, and 200 Smart Meters.
-    Connects them to the existing Grid Supply Point.
+    Adds a specialized 8-hop deep branch directly from GSP for the C.2 benchmark test.
+    Maintains strict ID continuity from seed.cypher statically.
     """
-    print("\nStarting Neo4j Seeding Process (10 Substations, 40 Transformers, 200 Meters)...")
+    print("\nStarting Neo4j Seeding Process...")
     driver = get_neo4j_connection()
     
     with driver.session() as session:
-        print("   Generating topology hierarchy...")
+        # Counters for the procedural generation (Part 1)
+        node_counter = 21
+        sub_counter = 3
+        tx_counter = 3 
+        sm_counter = 15
         
-        # Loop strictly 10 times for 10 new Python-generated Substations
-        for sub_i in range(1, 11): 
-            sub_id = f"SS_PY_{sub_i:03d}"
+        print("   Generating standard topology hierarchy...")
+        
+        # --- PART 1: STANDARD QUOTA GENERATION ---
+        for _ in range(10): 
+            sub_id = f"SS_{sub_counter:03d}"
+            sub_node_id = f"NODE_{node_counter:06d}"
+            sub_counter += 1
+            node_counter += 1
             
-            # MERGE Substation and link to the GSP created in seed.cypher
             session.run("""
                 MATCH (g:GridSupplyPoint {gsp_id: 'GSP_NORTH'})
                 MERGE (s:Substation {substation_id: $sub_id})
-                ON CREATE SET 
-                    s.node_id = $node_id, 
-                    s.name = $name, 
-                    s:GridNode
+                ON CREATE SET s.node_id = $node_id, s.name = $name, s:GridNode
                 MERGE (g)-[:FEEDS {feeder_id: $feeder_id, voltage_kV: 11}]->(s)
-            """, 
-            sub_id=sub_id, 
-            node_id=f"PY_NODE_SUB_{sub_i:03d}", 
-            name=f"Python Substation {sub_i}", 
-            feeder_id=f"F_PY_{sub_i:03d}")
+            """, sub_id=sub_id, node_id=sub_node_id, name=f"Substation {sub_counter-1}", feeder_id=f"F_{sub_counter-1:03d}")
             
-            # 4 Transformers per Substation (Total: 40)
-            for tx_j in range(1, 5):
-                tx_global_idx = (sub_i - 1) * 4 + tx_j
-                tx_id = f"TX_PY_{tx_global_idx:03d}" 
+            for _ in range(4):
+                tx_id = f"TX_{tx_counter:03d}" 
+                tx_node_id = f"NODE_{node_counter:06d}"
+                tx_counter += 1
+                node_counter += 1
                 
                 session.run("""
                     MATCH (s:Substation {substation_id: $sub_id})
                     MERGE (t:Transformer {asset_id: $tx_id})
-                    ON CREATE SET 
-                        t.node_id = $node_id, 
-                        t.name = $name, 
-                        t:GridNode
+                    ON CREATE SET t.node_id = $node_id, t.name = $name, t:GridNode
                     MERGE (s)-[:SUPPLIES {cable_id: $cable_id, distance_m: 250}]->(t)
-                """, 
-                sub_id=sub_id, 
-                tx_id=tx_id, 
-                node_id=f"PY_NODE_TX_{tx_global_idx:03d}", 
-                name=f"Python Transformer {tx_global_idx}", 
-                cable_id=f"CB_PY_{tx_global_idx:03d}")
+                """, sub_id=sub_id, tx_id=tx_id, node_id=tx_node_id, name=f"Transformer {tx_counter-1}", cable_id=f"CB_{tx_counter-1:03d}")
                 
-                # 5 Smart Meters per Transformer (Total: 200)
-                for sm_k in range(1, 6):
-                    sm_global_idx = (tx_global_idx - 1) * 5 + sm_k
-                    sm_id = f"SM_PY_{sm_global_idx:05d}"
+                for _ in range(5):
+                    sm_id = f"SM_{sm_counter:05d}"
+                    sm_node_id = f"NODE_{node_counter:06d}"
+                    sm_counter += 1
+                    node_counter += 1
                     
                     session.run("""
                         MATCH (t:Transformer {asset_id: $tx_id})
                         MERGE (m:SmartMeter {meter_id: $sm_id})
-                        ON CREATE SET 
-                            m.node_id = $node_id, 
-                            m.name = $name, 
-                            m:GridNode
+                        ON CREATE SET m.node_id = $node_id, m.name = $name, m:GridNode
                         MERGE (t)-[:CONNECTS_TO]->(m)
-                    """, 
-                    tx_id=tx_id, 
-                    sm_id=sm_id, 
-                    node_id=f"PY_NODE_SM_{sm_global_idx:05d}", 
-                    name=f"Python Smart Meter {sm_global_idx}")
+                    """, tx_id=tx_id, sm_id=sm_id, node_id=sm_node_id, name=f"Smart Meter {sm_counter-1}")
                     
+        # --- PART 2: THE DEEP BENCHMARK BRANCH (8 Hops from GSP) ---
+        print("   Generating 8-hop deep branch directly from GSP for C.2 benchmarks...")
+        
+        # Using statically calculated IDs. 
+        # Part 1 generates exactly 250 nodes (ending at NODE_000270).
+        session.run("""
+            MATCH (g:GridSupplyPoint {gsp_id: 'GSP_NORTH'})
+            
+            // Depth 1-3: Cascading Regional Substations
+            MERGE (s1:Substation {substation_id: 'SS_013'})
+            ON CREATE SET s1.node_id = 'NODE_000271', s1.name = 'Deep Regional Sub 1', s1:GridNode
+            
+            MERGE (s2:Substation {substation_id: 'SS_014'})
+            ON CREATE SET s2.node_id = 'NODE_000272', s2.name = 'Deep District Sub 2', s2:GridNode
+            
+            MERGE (s3:Substation {substation_id: 'SS_015'})
+            ON CREATE SET s3.node_id = 'NODE_000273', s3.name = 'Deep Local Sub 3', s3:GridNode
+            
+            // Depth 4-6: Cascading Transformers
+            MERGE (t4:Transformer {asset_id: 'TX_043'})
+            ON CREATE SET t4.node_id = 'NODE_000274', t4.name = 'Deep High-V TX 4', t4:GridNode
+            
+            MERGE (t5:Transformer {asset_id: 'TX_044'})
+            ON CREATE SET t5.node_id = 'NODE_000275', t5.name = 'Deep Med-V TX 5', t5:GridNode
+            
+            MERGE (t6:Transformer {asset_id: 'TX_045'})
+            ON CREATE SET t6.node_id = 'NODE_000276', t6.name = 'Deep Low-V TX 6', t6:GridNode
+            
+            // Depth 7-8: Daisy-chained Smart Meters
+            MERGE (m7:SmartMeter {meter_id: 'SM_00215'})
+            ON CREATE SET m7.node_id = 'NODE_000277', m7.name = 'Deep Master Meter 7', m7:GridNode
+            
+            MERGE (m8:SmartMeter {meter_id: 'SM_00216'})
+            ON CREATE SET m8.node_id = 'NODE_000278', m8.name = 'Deep Sub Meter 8', m8:GridNode
+            
+            // Connect them in a straight linear path originating from GSP
+            MERGE (g)-[:FEEDS {feeder_id: 'F_DEEP_1', voltage_kV: 132}]->(s1)
+            MERGE (s1)-[:FEEDS {feeder_id: 'F_DEEP_2', voltage_kV: 33}]->(s2)
+            MERGE (s2)-[:FEEDS {feeder_id: 'F_DEEP_3', voltage_kV: 11}]->(s3)
+            MERGE (s3)-[:SUPPLIES {cable_id: 'CB_DEEP_4', distance_m: 500}]->(t4)
+            MERGE (t4)-[:SUPPLIES {cable_id: 'CB_DEEP_5', distance_m: 200}]->(t5)
+            MERGE (t5)-[:SUPPLIES {cable_id: 'CB_DEEP_6', distance_m: 50}]->(t6)
+            MERGE (t6)-[:CONNECTS_TO]->(m7)
+            MERGE (m7)-[:CONNECTS_TO]->(m8)
+        """)
+        
+        # Pad the bottom of the chain with an extra 22 meters to meet test conditions
+        # SM_00217 through SM_00238, NODE_000279 through NODE_000300
+        for i in range(1, 23):
+            sm_id = f"SM_{216 + i:05d}"
+            sm_node_id = f"NODE_{278 + i:06d}"
+            
+            session.run("""
+                MATCH (t6:Transformer {asset_id: 'TX_045'})
+                MERGE (m:SmartMeter {meter_id: $sm_id})
+                ON CREATE SET m.node_id = $node_id, m.name = $name, m:GridNode
+                MERGE (t6)-[:CONNECTS_TO]->(m)
+            """, sm_id=sm_id, node_id=sm_node_id, name=f'Deep Pad Meter {i}')
+            
     driver.close()
-    print("Neo4j: Successfully generated the requested topology!")
+    print("Neo4j: Successfully seeded! DB now holds exactly 300 nodes.")
+
 
 
 print("Starting seeding the databases\n")

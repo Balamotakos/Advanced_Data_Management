@@ -19,3 +19,11 @@ CREATE TABLE IF NOT EXISTS invoices (
     total_amount DECIMAL(10, 2) NOT NULL,
     generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Table for equipment metadata (used for C.4 benchmark)
+CREATE TABLE IF NOT EXISTS equipment (
+    asset_id VARCHAR(50) PRIMARY KEY,
+    document JSONB NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_equipment_doc_gin ON equipment USING GIN (document);

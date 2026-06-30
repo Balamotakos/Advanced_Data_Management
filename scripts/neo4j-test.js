@@ -17,18 +17,19 @@ const latencies = {
 export const options = {
     vus: 1, // Single user to measure pure database/API latency without concurrency queuing
     iterations: 1,
+    summaryTrendStats: ['avg', 'min', 'p(50)', 'p(95)', 'max'], // p(50) = median
 };
 
 export default function () {
     // We use the top-level Grid Supply Point since it has the deepest downstream tree
-    const nodeId = 'NODE_000001'; // GSP_NORTH
+    const nodeId = 'NODE_000001';
 
     console.log("Starting Neo4j Depth Test...");
 
     for (let depth = 1; depth <= 8; depth++) {
         console.log(`Testing depth ${depth}...`);
         for (let iter = 0; iter < 30; iter++) {
-            const res = http.get(`http://localhost:8000/grid/fault-impact/${nodeId}?max_depth=${depth}`);
+            const res = http.get(`http://api:8000/grid/fault-impact/${nodeId}?max_depth=${depth}`);
             
             check(res, { 'status was 200': (r) => r.status === 200 });
             latencies[depth].add(res.timings.duration); // Log duration for this specific depth

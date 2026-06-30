@@ -1,0 +1,29 @@
+Cassandra Write Throughput vs Consistency Level
+Inserts per run: 5,000, concurrency: 256, runs: 3
+Single‑node cluster, RF=1
+
+--- ONE ---
+Warm‑up done (500 writes)
+Run 1: 4.34s, 1,152 writes/s, avg 0.87 ms, failed 0
+Run 2: 3.53s, 1,417 writes/s, avg 0.70 ms, failed 0
+Run 3: 3.29s, 1,518 writes/s, avg 0.66 ms, failed 0
+
+--- LOCAL_QUORUM ---
+Warm‑up done (500 writes)
+Run 1: 3.33s, 1,502 writes/s, avg 0.66 ms, failed 0
+Run 2: 3.35s, 1,490 writes/s, avg 0.67 ms, failed 0
+Run 3: 4.27s, 1,170 writes/s, avg 0.85 ms, failed 0
+
+--- ALL ---
+Warm‑up done (500 writes)
+Run 1: 5.48s, 913 writes/s, avg 1.09 ms, failed 0
+Run 2: 5.02s, 997 writes/s, avg 1.00 ms, failed 0
+Run 3: 4.62s, 1,083 writes/s, avg 0.92 ms, failed 0
+
+──────────────────────────────────────────────────────────────────────
+  Level           Throughput (writes/s)   p50 (ms)   p95 (ms)   Failed
+──────────────────────────────────────────────────────────────────────
+  ONE                    1,362 ±    189         0.64       1.27        0
+  LOCAL_QUORUM           1,387 ±    188         0.62       1.26        0
+  ALL                      997 ±     85         0.77       2.22        0
+──────────────────────────────────────────────────────────────────────

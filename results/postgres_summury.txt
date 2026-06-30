@@ -1,0 +1,21 @@
+Inserted 30 equipment records into PostgreSQL.
+
+=== MongoDB Queries ===
+Mongo Q1 (firmware starts with '3.')          mean: 0.955 ms
+Mongo Q2 (SmartMeter, voltage>230)            mean: 0.993 ms
+Mongo Q3 (count by type)                      mean: 1.463 ms
+
+=== PostgreSQL JSONB Queries ===
+Postgres Q1 (firmware LIKE '3.%')             mean: 0.283 ms
+Postgres Q2 (SmartMeter, voltage>230)         mean: 0.344 ms
+Postgres Q3 (count by type)                   mean: 0.394 ms
+
+### Mean execution time (ms) over 10 runs
+
+-----------------------------------------------------------
+Query                       MongoDB (ms)    PostgreSQL (ms)
+-----------------------------------------------------------
+Q1 (Firmware)                      0.955              0.283
+Q2 (Type + Voltage)                0.993              0.344
+Q3 (Count by Type)                 1.463              0.394
+-----------------------------------------------------------
