@@ -152,7 +152,7 @@ A4
 
     FEEDS: GridSupplyPoint → Substationfeeder_id, voltage_kV, length_km
     SUPPLIES: Substation → Transformercable_id, distance_m
-    CONNECTS_TO: Transformer → SmartMeter(mostly structural; maybe phase_tap)
+    CONNECTS_TO: Transformer → SmartMeter(mostly structural)
 
     e.g. length doesnt makes sense on only one node, length according to what ? 
     plus a way of history, if the connections deactivates, still a way to compare, 

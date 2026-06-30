@@ -30,27 +30,27 @@ default   [   0% ] 1 VUs  00m04.0s/10m0s  0/1 shared iters
   █ TOTAL RESULTS 
 
     CUSTOM
-    latency_batch_cold.............: avg=5.939672 min=3.172543 p(50)=5.317829 p(95)=10.034141 p(99)=16.142291 max=25.501041
-    latency_batch_warm.............: avg=1.253833 min=0.993664 p(50)=1.18319  p(95)=1.721388  p(99)=2.168434  max=2.607662 
+    latency_batch_cold.............: avg=4.944347 min=3.092233 p(50)=4.197779 p(95)=8.333602 p(99)=12.423982 max=52.649322
+    latency_batch_warm.............: avg=1.663391 min=0.969997 p(50)=1.500151 p(95)=2.880572 p(99)=4.210001  max=8.28377  
 
     HTTP
-    http_req_duration..............: avg=2.99ms   min=980.43µs p(50)=1.65ms   p(95)=8.25ms    p(99)=10.9ms    max=25.5ms   
-      { expected_response:true }...: avg=2.99ms   min=980.43µs p(50)=1.65ms   p(95)=8.25ms    p(99)=10.9ms    max=25.5ms   
+    http_req_duration..............: avg=2.75ms   min=969.99µs p(50)=1.88ms   p(95)=6.38ms   p(99)=9.7ms     max=52.64ms  
+      { expected_response:true }...: avg=2.75ms   min=969.99µs p(50)=1.88ms   p(95)=6.38ms   p(99)=9.7ms     max=52.64ms  
     http_req_failed................: 0.00%  0 out of 1500
-    http_reqs......................: 1500   322.552211/s
+    http_reqs......................: 1500   347.486312/s
 
     EXECUTION
-    iteration_duration.............: avg=4.65s    min=4.65s    p(50)=4.65s    p(95)=4.65s     p(99)=4.65s     max=4.65s    
-    iterations.....................: 1      0.215035/s
+    iteration_duration.............: avg=4.31s    min=4.31s    p(50)=4.31s    p(95)=4.31s    p(99)=4.31s     max=4.31s    
+    iterations.....................: 1      0.231658/s
     vus............................: 1      min=1         max=1
     vus_max........................: 1      min=1         max=1
 
     NETWORK
-    data_received..................: 395 kB 85 kB/s
-    data_sent......................: 139 kB 30 kB/s
+    data_received..................: 395 kB 92 kB/s
+    data_sent......................: 139 kB 32 kB/s
 
 
 
 
-running (00m04.7s), 0/1 VUs, 1 complete and 0 interrupted iterations
-default ✓ [ 100% ] 1 VUs  00m04.7s/10m0s  1/1 shared iters
+running (00m04.3s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  00m04.3s/10m0s  1/1 shared iters

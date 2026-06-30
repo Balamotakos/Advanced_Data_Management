@@ -83,49 +83,43 @@ default   [   0% ] 1 VUs  00m22.0s/10m0s  0/1 shared iters
 running (00m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
 default   [   0% ] 1 VUs  00m23.0s/10m0s  0/1 shared iters
 
-running (00m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
-default   [   0% ] 1 VUs  00m24.0s/10m0s  0/1 shared iters
-
-running (00m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
-default   [   0% ] 1 VUs  00m25.0s/10m0s  0/1 shared iters
-
 
   █ TOTAL RESULTS 
 
-    checks_total.......: 240     9.471263/s
+    checks_total.......: 240     10.185422/s
     checks_succeeded...: 100.00% 240 out of 240
     checks_failed......: 0.00%   0 out of 240
 
     ✓ status was 200
 
     CUSTOM
-    latency_depth_1................: avg=40.00263  min=10.148499 p(50)=20.535407 p(95)=40.341616 max=600.06135 
-    latency_depth_2................: avg=31.055333 min=15.279186 p(50)=23.157026 p(95)=39.957719 max=216.773188
-    latency_depth_3................: avg=57.568594 min=38.095873 p(50)=51.38105  p(95)=84.484418 max=218.994776
-    latency_depth_4................: avg=59.390249 min=32.232207 p(50)=59.007141 p(95)=91.047458 max=199.638347
-    latency_depth_5................: avg=64.112932 min=39.503016 p(50)=58.809061 p(95)=77.293152 max=223.513794
-    latency_depth_6................: avg=62.09083  min=34.086373 p(50)=60.568453 p(95)=76.32569  max=224.841627
-    latency_depth_7................: avg=58.227699 min=36.150304 p(50)=52.925266 p(95)=83.654051 max=170.017645
-    latency_depth_8................: avg=66.399522 min=39.069505 p(50)=63.210498 p(95)=91.848916 max=170.268044
+    latency_depth_1................: avg=17.106493 min=5.585157  p(50)=16.354176 p(95)=27.363822 max=29.714325
+    latency_depth_2................: avg=21.460173 min=10.169312 p(50)=19.434634 p(95)=35.867227 max=39.736679
+    latency_depth_3................: avg=51.578082 min=31.885506 p(50)=53.196827 p(95)=64.869743 max=73.494687
+    latency_depth_4................: avg=55.027262 min=35.600464 p(50)=53.607966 p(95)=81.264398 max=95.845232
+    latency_depth_5................: avg=58.939139 min=38.757781 p(50)=59.994883 p(95)=75.126617 max=79.366722
+    latency_depth_6................: avg=63.902499 min=40.094262 p(50)=64.650707 p(95)=82.062996 max=89.008906
+    latency_depth_7................: avg=58.945512 min=34.918198 p(50)=59.34487  p(95)=78.542798 max=83.407906
+    latency_depth_8................: avg=51.974276 min=36.45079  p(50)=49.801514 p(95)=70.736462 max=75.204569
 
     HTTP
-    http_req_duration..............: avg=54.85ms   min=10.14ms   p(50)=51.19ms   p(95)=84.61ms   max=600.06ms  
-      { expected_response:true }...: avg=54.85ms   min=10.14ms   p(50)=51.19ms   p(95)=84.61ms   max=600.06ms  
+    http_req_duration..............: avg=47.36ms   min=5.58ms    p(50)=50.5ms    p(95)=75.33ms   max=95.84ms  
+      { expected_response:true }...: avg=47.36ms   min=5.58ms    p(50)=50.5ms    p(95)=75.33ms   max=95.84ms  
     http_req_failed................: 0.00%  0 out of 240
-    http_reqs......................: 240    9.471263/s
+    http_reqs......................: 240    10.185422/s
 
     EXECUTION
-    iteration_duration.............: avg=25.33s    min=25.33s    p(50)=25.33s    p(95)=25.33s    max=25.33s    
-    iterations.....................: 1      0.039464/s
+    iteration_duration.............: avg=23.56s    min=23.56s    p(50)=23.56s    p(95)=23.56s    max=23.56s   
+    iterations.....................: 1      0.042439/s
     vus............................: 1      min=1        max=1
     vus_max........................: 1      min=1        max=1
 
     NETWORK
-    data_received..................: 4.4 MB 175 kB/s
-    data_sent......................: 25 kB  995 B/s
+    data_received..................: 4.4 MB 189 kB/s
+    data_sent......................: 25 kB  1.1 kB/s
 
 
 
 
-running (00m25.3s), 0/1 VUs, 1 complete and 0 interrupted iterations
-default ✓ [ 100% ] 1 VUs  00m25.3s/10m0s  1/1 shared iters
+running (00m23.6s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  00m23.6s/10m0s  1/1 shared iters
